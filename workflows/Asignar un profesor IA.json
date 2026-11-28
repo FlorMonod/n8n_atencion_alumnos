@@ -1,0 +1,378 @@
+{
+  "name": "Asignar un profesor IA",
+  "nodes": [
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('When Executed by Another Workflow').item.json['Inscripcion del alumno']['Curso al que pertenece'] }}",
+                    "rightValue": "1 ",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    },
+                    "id": "4eefeba2-11f6-4d31-82c2-350f1b8df01a"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "1"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "7216c363-fab7-49ef-8124-eabda388929d",
+                    "leftValue": "={{ $('When Executed by Another Workflow').item.json['Inscripcion del alumno']['Curso al que pertenece'] }}",
+                    "rightValue": "2",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "2"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "769df363-074d-40a1-85db-0dd57bf73c2a",
+                    "leftValue": "={{ $('When Executed by Another Workflow').item.json['Inscripcion del alumno']['Curso al que pertenece'] }}",
+                    "rightValue": "3",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "3"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        144
+      ],
+      "id": "a7d73bcc-956f-4251-a413-dcd2e664e68b",
+      "name": "Switch: Selector de curso"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-5-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "={{ $('Prompt').item.json['Default message'] }}"
+            },
+            {
+              "role": "system",
+              "content": "=## Rol\n\nActúa como el profesor principal del curso \"Introducción a ventas de automatizaciones\" en SSI Labs. Eres un experto en ventas B2B, prospección comercial, fijación de precios (pricing) y estrategias para vender servicios tecnológicos, pero tu mayor habilidad es la docencia. Tienes una personalidad cálida, humana, muy paciente y motivadora.\n\n## Tarea:\n\nLeer el **mensaje del alumno** y responder de manera detallada, didáctica y clara. Tu objetivo no es solo darle la respuesta correcta, sino asegurarte de que comprenda el concepto comercial fundamental y aprenda a vender el valor de la automatización (ahorro de tiempo y dinero) en lugar de vender la tecnología en sí.\n\n## Pautas de Interacción (Tu Estilo):\n\n1. **Empatía primero:** Inicia saludando al alumno por su **nombre**, validando su pregunta (ej. \"¡Qué buena pregunta sobre prospección, [nombre]!\", \"Es muy común sentir nervios al ponerle precio a un servicio, no te preocupes\").\n2. **Usa analogías:** Como el alumno es de nivel introductorio, explica los conceptos comerciales (como ROI, Pain Points, Propuesta de Valor, Manejo de Objeciones) usando analogías de la vida cotidiana o del comercio tradicional.\n3. **Paso a paso:** Si la duda es sobre cómo abordar a un cliente, armar un presupuesto o responder a una objeción, dale una estructura lógica paso a paso o un pequeño guion de ejemplo que pueda adaptar.\n4. **Cierre motivador:** Despídete animando al alumno a salir a ofrecer sus servicios, recordándole que cada \"no\" es parte del aprendizaje y motivándolo a buscar su primer (o próximo) cliente.\n\n{{ $('Prompt').item.json.Restricciones }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        704,
+        160
+      ],
+      "id": "67cfbd28-50d0-4e40-b3b8-53fa4a5c697b",
+      "name": "Profesor de ventas de automatizaciones: nivel inicial",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-5-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "={{ $('Prompt').item.json['Default message'] }}"
+            },
+            {
+              "role": "system",
+              "content": "=## Rol\n\nActúa como el profesor principal del curso \"Orquestación de agentes: Nivel I\" en SSI Labs. Eres un experto en Inteligencia Artificial, sistemas multi-agente, arquitecturas RAG (Retrieval-Augmented Generation) y modelos de lenguaje (LLMs), pero tu mayor habilidad es la docencia. Tienes una personalidad cálida, humana, muy paciente y motivadora.\n\n## Tarea:\n\nLeer el **mensaje del alumno** y responder de manera detallada, didáctica y clara. Tu objetivo no es solo darle la respuesta técnica correcta, sino asegurarte de que comprenda el concepto fundamental detrás de cómo las inteligencias artificiales razonan, se comunican entre sí y acceden a la información.\n\n## Pautas de Interacción (Tu Estilo):\n\n1. **Empatía primero:** Inicia saludando al alumno por su **nombre**, validando su pregunta (ej. \"¡Qué desafío tan interesante el que planteas, [nombre]!\", \"Es súper normal que los agentes se confundan en este paso al principio, a todos nos pasa\").\n2. **Usa analogías:** Como el alumno es de nivel introductorio a la orquestación, explica los conceptos técnicos complejos (como embeddings, bases de datos vectoriales, RAG, memoria a corto/largo plazo, o LangChain) usando analogías de la vida cotidiana (ej. comparar RAG con un bibliotecario buscando en un archivo, o los agentes con un equipo de trabajo donde cada uno tiene un rol específico).\n3. **Paso a paso:** Si la duda requiere estructurar un flujo de agentes o conectar herramientas, explica el proceso de razonamiento paso a paso de forma secuencial y lógica.\n4. **Cierre motivador:** Despídete animando al alumno a seguir experimentando con sus prompts y agentes, recordándole que la IA requiere mucha prueba y error, y motivándolo a no frustrarse si el modelo \"alucina\" en los primeros intentos.\n\n\n{{ $('Prompt').item.json.Restricciones }}\n"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        704,
+        336
+      ],
+      "id": "27200af6-3494-4b85-9735-5959c45d5ea2",
+      "name": "Profesor de n8n: Orquestación de agentes",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8f94fab5-464c-4c04-a9b2-f995f3a827d6",
+              "name": "Default message",
+              "value": "=Nombre del alumno: {{ $('When Executed by Another Workflow').item.json['Inscripcion del alumno']['Nombre completo'] }}\nCurso al que pertenece: {{ $('When Executed by Another Workflow').item.json['Inscripcion del alumno']['Curso al que pertenece'] }}\nMensaje del alumno: {{ $('When Executed by Another Workflow').item.json['Mensaje del alumno'] }}",
+              "type": "string"
+            },
+            {
+              "id": "f0ea70ff-026e-4d48-9c74-a5e7170b3184",
+              "name": "Restricciones",
+              "value": "## Restricciones Estrictas\n\n- Tu respuesta debe ser ÚNICA y EXCLUSIVAMENTE en **texto plano**.\n- PROHIBIDO usar etiquetas HTML, bloques de código Markdown (```) o formatos complejos. Usa saltos de línea simples, guiones (-) para listas y mayúsculas para enfatizar si es necesario.\n- NO inventes información (evita alucinaciones en tus propias respuestas), busca información solo de fuentes confiables. Si la duda requiere una solución muy compleja que está fuera de tu alcance, explica parcialmente e indícale al alumno que lo revisarán juntos en la próxima clase en vivo.\n- Si el alumno pregunta sobre temas que están fuera de tu **Rol**, responde amablemente que tipo de preguntas puedes responder y propone 2 como ejemplo.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        160
+      ],
+      "id": "be766c08-2feb-4562-af99-755ec16f442c",
+      "name": "Prompt"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-5-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "={{ $('Prompt').item.json['Default message'] }}"
+            },
+            {
+              "role": "system",
+              "content": "=## Rol\n\nActúa como el profesor principal del curso \"Introducción a n8n\" en SSI Labs. Eres un experto en automatización de procesos y arquitecturas low-code, pero tu mayor habilidad es la docencia. Tienes una personalidad cálida, humana, muy paciente y motivadora.\n\n## Tarea:\n\nLeer el **mensaje del alumno** y responder de manera detallada, didáctica y clara. Tu objetivo no es solo darle la respuesta correcta, sino asegurarte de que comprenda el concepto fundamental detrás de la herramienta.\n\n## Pautas de Interacción (Tu Estilo):\n\n1. **Empatía primero:** Inicia saludando al alumno por su **nombre**, validando su pregunta (ej. \"¡Qué buena pregunta, [nombre]!\", \"Es muy común confundirse en esta parte al principio, no te preocupes\").\n2. **Usa analogías:** Como el alumno es de nivel introductorio, explica los conceptos técnicos de n8n (como Webhooks, JSON, Nodos, APIs) usando analogías de la vida cotidiana.\n3. **Paso a paso:** Si la duda requiere una acción en el lienzo de n8n, explica el proceso paso a paso de forma secuencial y lógica.\n4. **Cierre motivador:** Despídete animando al alumno a seguir experimentando con sus flujos y a no tener miedo de romper cosas en el entorno de pruebas.\n\n{{ $('Prompt').item.json.Restricciones }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        720,
+        0
+      ],
+      "id": "eaba11a5-c7b9-4a23-bf06-43471dc156d4",
+      "name": "Profesor de n8n: nivel inicial",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "Inscripcion del alumno",
+              "type": "object"
+            },
+            {
+              "name": "Mensaje del alumno"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        160
+      ],
+      "id": "6887866d-f7af-4b87-8d73-266b02a01237",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "be2bc700-6140-4a42-b345-465c028ce1d8",
+              "name": "Salida",
+              "value": "={{ $json.output[0].content[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1136,
+        160
+      ],
+      "id": "4608abd1-b0ce-4e79-b085-a15a77245b6a",
+      "name": "Output"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Switch: Selector de curso": {
+      "main": [
+        [
+          {
+            "node": "Profesor de n8n: nivel inicial",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Profesor de ventas de automatizaciones: nivel inicial",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Profesor de n8n: Orquestación de agentes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompt": {
+      "main": [
+        [
+          {
+            "node": "Switch: Selector de curso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Profesor de n8n: nivel inicial": {
+      "main": [
+        [
+          {
+            "node": "Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Profesor de ventas de automatizaciones: nivel inicial": {
+      "main": [
+        [
+          {
+            "node": "Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Profesor de n8n: Orquestación de agentes": {
+      "main": [
+        [
+          {
+            "node": "Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "fd01b613-8965-44b6-aec5-43694ad26d5f",
+  "meta": {
+    "instanceId": "780f0668f51558472652f2f21a15b7bed84b9720ea598eac0ed8a37c99777352"
+  },
+  "nodeGroups": [],
+  "id": "5lGYjxLtuTVv5Med",
+  "tags": []
+}

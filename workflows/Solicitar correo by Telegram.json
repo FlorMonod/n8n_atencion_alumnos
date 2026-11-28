@@ -1,0 +1,287 @@
+{
+  "name": "Solicitar correo by Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "Limpio los datos",
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "id": "65083293-d97d-45eb-ad4b-dbdc3eee548d",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "chatId": "={{ $json['Limpio los datos'].idResponse }}",
+        "message": "Hola! Cómo estás? Podrías escribirme tu correo electrónico para buscarte en los registros",
+        "responseType": "customForm",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Correo",
+              "placeholder": "jhonDoe@gmail.com",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "resumeAmount": 5,
+              "resumeUnit": "minutes"
+            }
+          },
+          "appendAttribution": false
+        }
+      },
+      "id": "256974f8-e1e8-4e15-8746-d36742a04ef0",
+      "name": "Saludar al alumno y pedirle su correo",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        272,
+        0
+      ],
+      "webhookId": "3a7f4bdd-c802-4cfe-91f8-417b9f30e523",
+      "credentials": {
+        "telegramApi": {
+          "id": "SveFFhN3ojlQJtqq",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "w02hGV9rNGZJZ3OS",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/w02hGV9rNGZJZ3OS",
+          "cachedResultName": "Verificar identidad"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "correo": "={{ $json.data.Correo }}"
+          },
+          "matchingColumns": [
+            "correo"
+          ],
+          "schema": [
+            {
+              "id": "correo",
+              "displayName": "correo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "a109f60b-a3e8-42e7-9d0f-2ca8bf98c1d9",
+      "name": "Call 'Verificar identidad'",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "41d2fce4-4525-4eff-a3aa-a5bc8b595980",
+              "leftValue": "={{ $json['alumno-registrado'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "22ed2dbc-12ec-494c-9d16-50b74d64ca98",
+      "name": "No está registrado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        768,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "chatId": "={{ $('When Executed by Another Workflow').first().json['Limpio los datos'].idResponse }}",
+        "message": "No te has registrado al curso, verifica que hayas ingresado el correo con el que te inscribiste. Escribelo aqui sin espacios al inicio ni al final.",
+        "responseType": "customForm",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Correo",
+              "placeholder": "jhonDoe@gmail.com",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "resumeAmount": 3,
+              "resumeUnit": "minutes"
+            }
+          },
+          "appendAttribution": false
+        }
+      },
+      "id": "d0f63c4f-f276-4c7e-ae36-ea0ece3cdb58",
+      "name": "Pedirle al usuario que ingrese su correo",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        240
+      ],
+      "webhookId": "f1234d8e-5d10-47f8-886c-015da5840f77",
+      "credentials": {
+        "telegramApi": {
+          "id": "SveFFhN3ojlQJtqq",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fdbe97b7-ea29-4355-bf53-3535ba3f40c1",
+              "name": "Extraccion de la inscripcion",
+              "value": "={{ $('Call \\'Verificar identidad\\'').item.json }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "eda8cbb8-41c5-4652-93ae-44781ee14268",
+      "name": "Extraccion de la inscripcion",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1024,
+        16
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Saludar al alumno y pedirle su correo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Saludar al alumno y pedirle su correo": {
+      "main": [
+        [
+          {
+            "node": "Call 'Verificar identidad'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Verificar identidad'": {
+      "main": [
+        [
+          {
+            "node": "No está registrado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No está registrado?": {
+      "main": [
+        [
+          {
+            "node": "Pedirle al usuario que ingrese su correo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extraccion de la inscripcion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedirle al usuario que ingrese su correo": {
+      "main": [
+        [
+          {
+            "node": "Call 'Verificar identidad'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "59ff2af7-5e77-4da1-8773-f91b6c9f784a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "780f0668f51558472652f2f21a15b7bed84b9720ea598eac0ed8a37c99777352"
+  },
+  "nodeGroups": [],
+  "id": "UiX0TyPbX508vwDJ",
+  "tags": []
+}

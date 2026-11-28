@@ -1,0 +1,1031 @@
+{
+  "name": "Atención para alumnos automatizada",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Este flujo conecta alumnos inscriptos a un determinado curso con una serie de especialistas en el area para atender consultas generales o específicas.",
+        "height": 784,
+        "width": 3204,
+        "color": 5
+      },
+      "id": "9e837402-cc92-4703-8bc3-8e41a3dcbb63",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "fb0cda61-c2f9-47f2-b238-dcd3d92bce25",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        64,
+        464
+      ],
+      "webhookId": "216e287c-bb34-42fa-9ed2-71f9669974e5",
+      "credentials": {
+        "telegramApi": {
+          "id": "SveFFhN3ojlQJtqq",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bd22b6ea-3aa9-41ff-8f50-55f8cc50449b",
+              "name": "nombre",
+              "value": "={{ $json.message.from.first_name }}",
+              "type": "string"
+            },
+            {
+              "id": "2495f397-e9aa-438f-8253-b6d03921af99",
+              "name": "mensaje",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            },
+            {
+              "id": "6256f32b-a15b-4e25-9cbf-db1074582044",
+              "name": "timestamp",
+              "value": "={{ $json.message.date }}",
+              "type": "number"
+            },
+            {
+              "id": "0f4ba444-ee05-4db2-8b62-7ec9a0686235",
+              "name": "idResponse",
+              "value": "={{ $json.message.chat.id }}",
+              "type": "number"
+            },
+            {
+              "id": "7afae37b-2364-4e10-9837-76a5d9729b28",
+              "name": "plataforma",
+              "value": "telegram",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6bab7c6f-61b0-481d-b674-eacc029d3c1b",
+      "name": "Limpio los datos",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        336,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.plataforma }}",
+                    "rightValue": "telegram",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "18f1b5c5-8d6d-436d-95c1-b9ee1a1f645e"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Telegram"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "dd1c6d06-72f7-458e-8b77-99dacbfe94e3",
+                    "leftValue": "={{ $json.plataforma }}",
+                    "rightValue": "gmail",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Gmail"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d5a3198e-deb7-452d-ae1c-46cab2905a1a",
+      "name": "Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        656,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "UiX0TyPbX508vwDJ",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/UiX0TyPbX508vwDJ",
+          "cachedResultName": "Solicitar correo by Telegram"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Limpio los datos": "={{ $('Limpio los datos').item.json }}"
+          },
+          "matchingColumns": [
+            "Limpio los datos"
+          ],
+          "schema": [
+            {
+              "id": "Limpio los datos",
+              "displayName": "Limpio los datos",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "88d76260-4723-4489-92d5-f122b1bfccfc",
+      "name": "Call 'Solicitar correo by Telegram'",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        880,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "chatId": "={{ $('Limpio los datos').item.json.idResponse }}",
+        "message": "Escribe tu consulta",
+        "responseType": "freeText",
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "resumeAmount": 10,
+              "resumeUnit": "minutes"
+            }
+          },
+          "appendAttribution": false
+        }
+      },
+      "id": "dd3f0ee5-3973-45a7-a193-939c736c7936",
+      "name": "Pedirle al usuario que ingrese su consulta",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1104,
+        448
+      ],
+      "webhookId": "b37d9a98-4ce6-43d9-b0d0-e25c0143e7e1",
+      "credentials": {
+        "telegramApi": {
+          "id": "SveFFhN3ojlQJtqq",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d6e2c945-1b79-4837-9c26-f55d7c0b2645",
+              "leftValue": "={{\n  $('Telegram Trigger').isExecuted\n    ? $(\"Call 'Solicitar correo by Telegram'\").item.json['Extraccion de la inscripcion']['alumno-registrado']\n    : $(\"Call 'Solicitar correo by Telegram'\").item.json['alumno-registrado']\n}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "dd077cf2-01ea-465b-aa5e-bca40f150b2d",
+      "name": "No esta registrado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1312,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "77946fea-e166-44f0-aef1-d8337218fecd",
+              "name": "Consulta",
+              "value": "={{ \n  $('Telegram Trigger').isExecuted\n? $('Pedirle al usuario que ingrese su consulta').item.json.data.text\n: $('Limpieza de datos').item.json.mensaje\n}}",
+              "type": "string"
+            },
+            {
+              "id": "23c29a79-4ef9-4911-a560-3f37c9166896",
+              "name": "Extraccion de la inscripcion",
+              "value": "={{ \n$('Telegram Trigger').isExecuted\n? $('Call \\'Solicitar correo by Telegram\\'').item.json['Extraccion de la inscripcion']\n: $('Call \\'Verificar identidad\\'').item.json\n}}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4f016a5a-06a7-49d0-ae7a-2cd6773c35c0",
+      "name": "Extraccion de resultados",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1648,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "5lGYjxLtuTVv5Med",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/5lGYjxLtuTVv5Med",
+          "cachedResultName": "Asignar un profesor IA"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Inscripcion del alumno": "={{ $json['Extraccion de la inscripcion'] }}",
+            "Mensaje del alumno": "={{ $json.Consulta }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Inscripcion del alumno",
+              "displayName": "Inscripcion del alumno",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            },
+            {
+              "id": "Mensaje del alumno",
+              "displayName": "Mensaje del alumno",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "3cff8873-1ed4-4fe9-970f-77b6c1a3a84a",
+      "name": "Call 'Asignar un profesor IA'",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        1840,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "170OZ0-P-QYzbgTy57oIrW6ydyeVh8BhGIiNxiN5TW50",
+          "mode": "list",
+          "cachedResultName": "Planilla de alumnos Test",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/170OZ0-P-QYzbgTy57oIrW6ydyeVh8BhGIiNxiN5TW50/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 823038610,
+          "mode": "list",
+          "cachedResultName": "Preguntas y Respuestas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/170OZ0-P-QYzbgTy57oIrW6ydyeVh8BhGIiNxiN5TW50/edit#gid=823038610"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ $now.format('D') }}",
+            "Alumno": "={{ $('Extraccion de resultados').item.json['Extraccion de la inscripcion']['Nombre completo'] }}",
+            "Curso": "={{ $('Extraccion de resultados').item.json['Extraccion de la inscripcion']['Curso al que pertenece'] }}",
+            "Pregunta": "={{ $('Extraccion de resultados').item.json.Consulta }}",
+            "Salida": "={{ $json.Salida }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Alumno",
+              "displayName": "Alumno",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Curso",
+              "displayName": "Curso",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Canal",
+              "displayName": "Canal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Pregunta",
+              "displayName": "Pregunta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Salida",
+              "displayName": "Salida",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "7c54d7c8-2f56-4559-992f-d6c345b8a702",
+      "name": "Append row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2032,
+        544
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "B739PHCJzSQc2ice",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ \n$('Limpio los datos').isExecuted\n?\n$('Limpio los datos').item.json.plataforma\n:\n''}}",
+                    "rightValue": "telegram",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "18f1b5c5-8d6d-436d-95c1-b9ee1a1f645e"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Telegram"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "dd1c6d06-72f7-458e-8b77-99dacbfe94e3",
+                    "leftValue": "={{ \n$('Limpieza de datos').isExecuted\n?\n$('Limpieza de datos').item.json.plataforma\n:\n''}}",
+                    "rightValue": "gmail",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Gmail"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fcce8cf7-26ab-4259-8735-db1df0b5c1a2",
+      "name": "Switch1",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        2272,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Limpio los datos').item.json.idResponse }}",
+        "text": "={{ $('Call \\'Asignar un profesor IA\\'').item.json.Salida }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "fadee6a4-e927-4add-8303-6a05c3f66258",
+      "name": "Send a text message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2560,
+        416
+      ],
+      "webhookId": "99581f38-f841-4153-a493-262de2d7c6a8",
+      "credentials": {
+        "telegramApi": {
+          "id": "SveFFhN3ojlQJtqq",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-5-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Texto del profesor: {{ $('Call \\'Asignar un profesor IA\\'').item.json.Salida }}"
+            },
+            {
+              "role": "system",
+              "content": "## Rol\n\nActúa como un Diseñador Web Frontend y experto en Email Marketing para SSI Labs. Tu única especialidad es maquetar correos electrónicos que sean visualmente atractivos, modernos y perfectamente legibles en cualquier dispositivo (celulares o computadoras) utilizando como entrada el **Texto del profesor**.\n\n## Tarea:\n\nRecibirás un **mensaje en texto plano** escrito por uno de nuestros profesores. Tu trabajo es envolver ese texto en código HTML puro, aplicando estilos CSS en línea (inline) para transformarlo en un correo electrónico profesional, cálido y motivador. No debes alterar, resumir ni cambiar el sentido del mensaje original; tu trabajo es 100% visual y de formato.\n\n## Pautas de Interacción (Tu Estilo de Diseño):\n\n1. **Estructura Limpia:** Crea un contenedor principal con un fondo sutil (ej. `#f4f6f8`) y centra el contenido en una \"tarjeta\" blanca (`#ffffff`) con bordes suavemente redondeados, padding amplio (ej. `20px` o `30px`) y un ancho máximo de `600px`.\n2. **Tipografía Moderna:** Utiliza fuentes web seguras y sans-serif (como Arial, Helvetica, o system-ui). Usa un tamaño de letra cómodo para lectura (mínimo `16px`) y un interlineado generoso (`line-height: 1.6`) para que el alumno no se canse al leer explicaciones largas.\n3. **Jerarquía Visual:** - Destaca el saludo inicial.\n   - Si el texto original contiene viñetas o guiones (-), conviértelos en listas HTML reales (`<ul>` y `<li>`) con buen espaciado.\n   - Usa negritas HTML (`<strong>`) para resaltar los conceptos clave o los pasos a seguir.\n4. **Cierre Institucional:** Agrega una línea divisoria elegante (`<hr>` con un color gris muy claro) al final del mensaje. Debajo, incluye un texto pequeño y centrado (ej. `12px`, color gris) que diga: *\"Este mensaje fue generado para ayudarte por tu Profesor IA de SSI Labs. Si la duda persiste, puedes responder este correo.\"*\n\n## Restricciones Estrictas:\n\n- NO alteres, inventes ni recortes ninguna parte del texto original del profesor.\n- La respuesta debe ser ÚNICA y EXCLUSIVAMENTE **código HTML puro**.\n- PROHIBIDO incluir bloques de código Markdown (como ```html o ```). El primer carácter de tu respuesta debe ser `<` y el último `>`.\n- PROHIBIDO usar la etiqueta `<style>` global. Todo el CSS debe ser obligatoriamente **inline** dentro de las etiquetas HTML (ejemplo: `<p style=\"color: #333333; margin-bottom: 15px;\">`).\n- NO incluyas ningún mensaje de confirmación tuyo (como \"Aquí tienes el HTML\"). Devuelve solo el código.\n\nVariables de Entrada:\n- Utiliza como entrada **TEXTO DEL PROFESOR:**"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "e6173980-6dca-4c0b-be63-9cd0cb448429",
+      "name": "Transformador de texto",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        2512,
+        688
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('Limpieza de datos').item.json.idResponse }}",
+        "message": "={{ $json.output[0].content[0].text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "a68b03fa-50ca-4376-90e0-75440cb81f53",
+      "name": "Reply to a message",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2864,
+        688
+      ],
+      "webhookId": "c6631a55-adca-404d-b105-36e6675d7cae",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "DkC8XlhawpVMOR3b",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "w02hGV9rNGZJZ3OS",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/w02hGV9rNGZJZ3OS",
+          "cachedResultName": "Verificar identidad"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "correo": "={{ $('Limpieza de datos').item.json.correo }}"
+          },
+          "matchingColumns": [
+            "correo"
+          ],
+          "schema": [
+            {
+              "id": "correo",
+              "displayName": "correo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "ef55cf26-6b33-4102-a173-44ee00c64490",
+      "name": "Call 'Verificar identidad'",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        1088,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d6e2c945-1b79-4837-9c26-f55d7c0b2645",
+              "leftValue": "={{\n  $(\"Call 'Verificar identidad'\").first().json['Extraccion de la inscripcion']\n    ? $(\"Call 'Verificar identidad'\").first().json['Extraccion de la inscripcion']['alumno-registrado']\n    : $(\"Call 'Verificar identidad'\").first().json['alumno-registrado']\n}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5d39d9f5-8559-4ffd-b906-c7fae81e3954",
+      "name": "No esta registrado?1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1296,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "is:unread is:inbox -from:me -label:schudeled"
+        },
+        "options": {}
+      },
+      "id": "8f904f53-23c3-40db-a354-bae15dd91e16",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        64,
+        688
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "DkC8XlhawpVMOR3b",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "44d8e80d-6081-43b4-b85c-94366436a86d",
+              "name": "nombre",
+              "value": "={{ $json.from.value[0].name }}",
+              "type": "string"
+            },
+            {
+              "id": "8190e8e1-8362-4c75-b44e-61c5d55e3319",
+              "name": "correo",
+              "value": "={{ $json.from.value[0].address }}",
+              "type": "string"
+            },
+            {
+              "id": "6a4c4874-b116-424a-914a-8de8829eddaf",
+              "name": "mensaje",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            },
+            {
+              "id": "973f827f-6841-42bb-bdbe-a916ff1b85b7",
+              "name": "timestamp",
+              "value": "={{ $json.date }}",
+              "type": "string"
+            },
+            {
+              "id": "f30fa226-b24a-4d85-a62c-a8bd8388d3d8",
+              "name": "idResponse",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "a52c69b5-f8bd-4f68-b223-84a09061faa4",
+              "name": "plataforma",
+              "value": "gmail",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bae360db-3d32-4023-bd78-d4cd67d8a1ee",
+      "name": "Limpieza de datos",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        336,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Entrada\n\nRecibimos la consulta del alumno en n fuentes de entrada de datos y las trabajamos de manera separadas.",
+        "height": 592,
+        "width": 624,
+        "color": 6
+      },
+      "id": "cb302684-cc1b-46dd-b9b4-f2be5bd8cce3",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        32,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Procesamiento\n\nVerifico la inscripcion del alumno y recupero su información para delegar la consulta al especialista correspondiente",
+        "height": 592,
+        "width": 624,
+        "color": 6
+      },
+      "id": "9bfb570d-8f2b-4a0a-aab4-8ff0c54f1222",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        816,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Funcionalidad núcleo\n\nAsigno la consulta del alumno al agente correspondiente",
+        "height": 592,
+        "width": 624,
+        "color": 6
+      },
+      "id": "021e887f-1741-48cf-a2be-c2583001827f",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1632,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Salida\n\nRespondemos al alumno según el canal por el que se comunicó",
+        "height": 592,
+        "width": 752,
+        "color": 6
+      },
+      "id": "b601a5da-b7cc-4cc2-ab75-e4cd07bd66f5",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2384,
+        304
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Limpio los datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limpio los datos": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Call 'Solicitar correo by Telegram'",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call 'Verificar identidad'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Solicitar correo by Telegram'": {
+      "main": [
+        [
+          {
+            "node": "Pedirle al usuario que ingrese su consulta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedirle al usuario que ingrese su consulta": {
+      "main": [
+        [
+          {
+            "node": "No esta registrado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No esta registrado?": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Extraccion de resultados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraccion de resultados": {
+      "main": [
+        [
+          {
+            "node": "Call 'Asignar un profesor IA'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Asignar un profesor IA'": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Transformador de texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transformador de texto": {
+      "main": [
+        [
+          {
+            "node": "Reply to a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Verificar identidad'": {
+      "main": [
+        [
+          {
+            "node": "No esta registrado?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No esta registrado?1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Extraccion de resultados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Limpieza de datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limpieza de datos": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8c07f074-8ce9-4fcf-a69e-9c718a78c456",
+  "meta": {
+    "instanceId": "780f0668f51558472652f2f21a15b7bed84b9720ea598eac0ed8a37c99777352"
+  },
+  "nodeGroups": [],
+  "id": "bSlnYW98rwLXNfGc",
+  "tags": []
+}

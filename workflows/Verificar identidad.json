@@ -1,0 +1,254 @@
+{
+  "name": "Verificar identidad",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "correo"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        80
+      ],
+      "id": "0e1fb03c-6593-49de-963e-d52980cf4e59",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a9a9e687-f1c3-48e7-a8e4-edd71c50fe97",
+              "name": "correo",
+              "value": "={{ $json.correo }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        80
+      ],
+      "id": "453ae36e-8cb0-4393-8d29-6843917d2bf9",
+      "name": "Extraigo correo"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "170OZ0-P-QYzbgTy57oIrW6ydyeVh8BhGIiNxiN5TW50",
+          "mode": "list",
+          "cachedResultName": "Planilla de alumnos Test",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/170OZ0-P-QYzbgTy57oIrW6ydyeVh8BhGIiNxiN5TW50/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 353263363,
+          "mode": "list",
+          "cachedResultName": "Respuestas de formulario 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/170OZ0-P-QYzbgTy57oIrW6ydyeVh8BhGIiNxiN5TW50/edit#gid=353263363"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Correo Electrónico Válido",
+              "lookupValue": "={{ $json.correo }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        432,
+        80
+      ],
+      "id": "e1537334-7482-41d6-a1ec-06cbbc24c0fc",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "B739PHCJzSQc2ice",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3805471d-a096-4300-b0ce-809faa4a0f3c",
+              "leftValue": "={{ $json }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        640,
+        80
+      ],
+      "id": "5d311995-a314-451e-98c3-69479c5426f5",
+      "name": "Si existe en los registros"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c58c1f2d-ece6-4459-a2e4-a708e62fdb3b",
+              "name": "Nombre completo",
+              "value": "={{ $('Get row(s) in sheet').item.json['Nombre Completo'] }}",
+              "type": "string"
+            },
+            {
+              "id": "bf54561a-7f64-4461-889b-8d6e734745a1",
+              "name": "Curso al que pertenece",
+              "value": "={{ $('Get row(s) in sheet').item.json['A qué curso deseas acceder?'] }}",
+              "type": "string"
+            },
+            {
+              "id": "e203c147-ebc4-4052-b0e7-8eebb1db5c5b",
+              "name": "Correo",
+              "value": "={{ $('Get row(s) in sheet').item.json['Correo Electrónico Válido'] }}",
+              "type": "string"
+            },
+            {
+              "id": "40734b99-23af-4b6f-88fb-b09ac396474e",
+              "name": "alumno-registrado",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        864,
+        0
+      ],
+      "id": "c0924ea5-1fcb-4963-8e73-4fd109707646",
+      "name": "Extraccion de la inscripcion"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c7620614-485a-4ad1-ad6b-e7894e983429",
+              "name": "alumno-registrado",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        864,
+        176
+      ],
+      "id": "69b8bb92-d234-4e6b-8448-053852a47aa8",
+      "name": "Alumno no registrado"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Extraigo correo": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Extraigo correo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Si existe en los registros",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Si existe en los registros": {
+      "main": [
+        [
+          {
+            "node": "Extraccion de la inscripcion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Alumno no registrado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0df5bac5-56d4-40a7-ab79-bf89009221bf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "780f0668f51558472652f2f21a15b7bed84b9720ea598eac0ed8a37c99777352"
+  },
+  "nodeGroups": [],
+  "id": "w02hGV9rNGZJZ3OS",
+  "tags": []
+}
